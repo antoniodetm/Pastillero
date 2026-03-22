@@ -44,7 +44,6 @@
         button:active { transform: scale(0.96); }
         button:disabled { background-color: #bdc3c7; }
         
-        /* --- ESTILO RESALTADO PARA EL DÍA --- */
         #ultimo-dia-contenedor {
             min-height: 60px;
             display: flex;
@@ -63,9 +62,9 @@
             margin-bottom: 4px;
         }
         #nombre-dia {
-            font-size: 1.8rem; /* Tamaño más grande */
+            font-size: 1.8rem;
             font-weight: 800;
-            color: #2980b9; /* Color azul para destacar */
+            color: #2980b9;
             margin: 0;
             transition: opacity 0.3s ease;
         }
@@ -118,18 +117,28 @@
 <script>
     const diasSemana = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
 
+    // Cargar datos guardados o valores por defecto
     let pastillas = localStorage.getItem('pastillasGuardadas') 
                     ? parseInt(localStorage.getItem('pastillasGuardadas')) 
                     : 30;
+
+    let ultimoDia = localStorage.getItem('ultimoDiaGuardado') || "-";
 
     function actualizarTodo() {
         const display = document.getElementById('stock');
         const btn = document.getElementById('btn-tomar');
         const aviso = document.getElementById('aviso');
+        const elementoDia = document.getElementById('nombre-dia');
         
+        // Sincronizar UI con variables
         display.innerText = pastillas;
-        localStorage.setItem('pastillasGuardadas', pastillas);
+        elementoDia.innerText = ultimoDia;
 
+        // Guardar cambios en el almacenamiento local
+        localStorage.setItem('pastillasGuardadas', pastillas);
+        localStorage.setItem('ultimoDiaGuardado', ultimoDia);
+
+        // Lógica de avisos visuales
         if (pastillas <= 0) {
             btn.disabled = true;
             aviso.innerText = "¡Caja vacía!";
@@ -150,17 +159,16 @@
             pastillas--;
             
             const hoy = new Date();
-            const nombreDia = diasSemana[hoy.getDay()];
+            ultimoDia = diasSemana[hoy.getDay()];
             
-            // Actualizar el día con efecto visual
+            // Efecto visual de parpadeo suave
             const elementoDia = document.getElementById('nombre-dia');
             elementoDia.style.opacity = 0;
+            
             setTimeout(() => {
-                elementoDia.innerText = nombreDia;
+                actualizarTodo();
                 elementoDia.style.opacity = 1;
             }, 150);
-            
-            actualizarTodo();
         }
     }
 
@@ -168,11 +176,12 @@
         const cantidad = document.getElementById('nueva-cantidad').value;
         if (cantidad >= 0) {
             pastillas = parseInt(cantidad);
-            document.getElementById('nombre-dia').innerText = "-";
+            ultimoDia = "-"; // Limpiar historial de toma al empezar caja nueva
             actualizarTodo();
         }
     }
 
+    // Inicialización al abrir la página
     actualizarTodo();
 </script>
 
