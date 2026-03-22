@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Control de Medicación Persistente</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            background-color: #eef2f3;
+        }
+        .card {
+            background: white;
+            padding: 2.5rem;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            text-align: center;
+            width: 350px;
+        }
+        .contador {
+            font-size: 4rem;
+            font-weight: bold;
+            color: #2c3e50;
+            margin: 10px 0;
+        }
+        button {
+            background-color: #27ae60;
+            color: white;
+            border: none;
+            padding: 18px 25px;
+            border-radius: 12px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            transition: transform 0.1s, background 0.3s;
+            margin-bottom: 15px;
+        }
+        button:active { transform: scale(0.96); }
+        button:disabled { background-color: #bdc3c7; }
+        
+        /* --- ESTILO RESALTADO PARA EL DÍA --- */
+        #ultimo-dia-contenedor {
+            min-height: 60px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            margin: 10px 0;
+            padding: 10px;
+            background-color: #f8f9fa;
+            border-radius: 10px;
+        }
+        #label-toma {
+            font-size: 0.75rem;
+            color: #95a5a6;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 4px;
+        }
+        #nombre-dia {
+            font-size: 1.8rem; /* Tamaño más grande */
+            font-weight: 800;
+            color: #2980b9; /* Color azul para destacar */
+            margin: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .config-section {
+            margin-top: 25px;
+            border-top: 1px solid #eee;
+            padding-top: 20px;
+        }
+        input {
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            width: 60px;
+            text-align: center;
+        }
+        .btn-small {
+            background-color: #7f8c8d;
+            padding: 8px 15px;
+            font-size: 0.8rem;
+            width: auto;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h2 style="margin-top:0; color: #34495e;">Mi Pastillero</h2>
+    
+    <p style="color: #7f8c8d; margin-bottom: 5px;">Quedan en la caja:</p>
+    <div class="contador" id="stock">--</div>
+    
+    <button onclick="tomarPastilla()" id="btn-tomar">Me la he tomado</button>
+    
+    <div id="ultimo-dia-contenedor">
+        <span id="label-toma">Última toma registrada:</span>
+        <p id="nombre-dia">-</p>
+    </div>
+    
+    <div id="aviso" style="margin-top:10px; min-height: 20px; font-weight: bold;"></div>
+
+    <div class="config-section">
+        <p style="font-size: 0.8rem; color: #95a5a6;">Configurar nueva caja:</p>
+        <input type="number" id="nueva-cantidad" value="30">
+        <button class="btn-small" onclick="resetear()">Actualizar Stock</button>
+    </div>
+</div>
+
+<script>
+    const diasSemana = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
+
+    let pastillas = localStorage.getItem('pastillasGuardadas') 
+                    ? parseInt(localStorage.getItem('pastillasGuardadas')) 
+                    : 30;
+
+    function actualizarTodo() {
+        const display = document.getElementById('stock');
+        const btn = document.getElementById('btn-tomar');
+        const aviso = document.getElementById('aviso');
+        
+        display.innerText = pastillas;
+        localStorage.setItem('pastillasGuardadas', pastillas);
+
+        if (pastillas <= 0) {
+            btn.disabled = true;
+            aviso.innerText = "¡Caja vacía!";
+            aviso.style.color = "#c0392b";
+        } else if (pastillas <= 5) {
+            btn.disabled = false;
+            aviso.innerText = "¡Quedan pocas!";
+            aviso.style.color = "#d35400";
+        } else {
+            btn.disabled = false;
+            aviso.innerText = "Estado OK";
+            aviso.style.color = "#27ae60";
+        }
+    }
+
+    function tomarPastilla() {
+        if (pastillas > 0) {
+            pastillas--;
+            
+            const hoy = new Date();
+            const nombreDia = diasSemana[hoy.getDay()];
+            
+            // Actualizar el día con efecto visual
+            const elementoDia = document.getElementById('nombre-dia');
+            elementoDia.style.opacity = 0;
+            setTimeout(() => {
+                elementoDia.innerText = nombreDia;
+                elementoDia.style.opacity = 1;
+            }, 150);
+            
+            actualizarTodo();
+        }
+    }
+
+    function resetear() {
+        const cantidad = document.getElementById('nueva-cantidad').value;
+        if (cantidad >= 0) {
+            pastillas = parseInt(cantidad);
+            document.getElementById('nombre-dia').innerText = "-";
+            actualizarTodo();
+        }
+    }
+
+    actualizarTodo();
+</script>
+
+</body>
+</html>
